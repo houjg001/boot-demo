@@ -1,4 +1,16 @@
 services:
+
+  postgres:
+    image: abcfy2/zhparser:18
+    container_name: postgres_local
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
   mysql5:
     image: mysql:5.7.44
     environment:
@@ -116,3 +128,4 @@ volumes:
   mysql_data:
   kafka_data:
   grafana-data:
+  postgres_data:

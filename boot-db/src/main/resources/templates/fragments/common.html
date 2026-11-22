@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="commonHead(title, links, scripts, styles)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 动态设置网页标题 -->
+    <title th:replace="${title}">默认系统标题</title>
+
+    <link rel="stylesheet" th:href="@{/css/element-plus.css}" />
+    <!-- 占位符：用于接收具体页面传入的私有 CSS -->
+    <th:block th:replace="${links}" />
+
+    <!-- 公共的 JS 文件 -->
+    <!-- 导入 Vue 3 -->
+    <script th:src="@{/js/vue.global.prod.min.js}"></script>
+    <!-- 导入组件库 -->
+    <script th:src="@{/js/element-plus.js}"></script>
+    <script th:src="@{/js/icons-vue.min.js}"></script>
+    <script th:src="@{/js/axios.min.js}"></script>
+    <script th:src="@{/js/element-plus-zh-cn.js}"></script>
+    <!-- 占位符：用于接收具体页面传入的私有 JS -->
+    <th:block th:replace="${scripts}" />
+    <th:block th:replace="${styles}" />
+</head>
+</html>

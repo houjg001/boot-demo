@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: commonHead(~{::title},~{},~{}, ~{::style})}">
+    <title>用户管理</title>
+    <style>
+        #app { padding: 20px; }
+        .pagination-container { margin-top: 20px; display: flex; justify-content: flex-end; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- 搜索表单区域 -->
+    <el-form :model="searchForm" inline class="search-form">
+        <el-form-item label="姓名">
+            <el-input v-model="searchForm.name" placeholder="请输入姓名" clearable></el-input>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="primary" @click="handleSearch">搜索</el-button>
+            <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+    </el-form>
+    <!-- 使用 el-table 组件，:data 绑定数据源，stripe 开启斑马纹 -->
+    <el-table :data="tableData"
+              border
+              row-key="userId"
+              stripe style="width: 100%" v-loading="loading" max-height="450">
+        <el-table-column type="expand">
+            <template v-slot:default="props">
+                <div style="padding: 10px 20px; background-color: #f5f7fa;">
+                    <p style="margin-top: 0;"><strong>【{{ props.row.userName }}】的地址列表：</strong></p>
+                    <!-- 内层子表格 -->
+                    <el-table
+                            :data="props.row.addresses"
+                            border
+                            size="small"
+                            style="width: 100%;"
+                    >
+                        <el-table-column label="地址" prop="addr" width="150"></el-table-column>
+                        <el-table-column label="postcode" prop="postcode"  width="100"></el-table-column>
+                    </el-table>
+                </div>
+            </template>
+        </el-table-column>
+        <!-- 定义表格列，prop对应数据字段，label对应表头名称 -->
+        <el-table-column prop="birthday" label="出生日期"></el-table-column>
+        <el-table-column prop="userName" label="姓名" ></el-table-column>
+        <el-table-column prop="email" label="邮件"></el-table-column>
+    </el-table>
+
+    <!-- 分页区域 -->
+    <div class="pagination-container">
+        <el-pagination
+                v-model:current-page="currentPage"
+                v-model:page-size="pageSize"
+                :page-sizes="[10, 20, 50]"
+                :total="total"
+                layout="total, sizes, prev, pager, next, jumper"
+                background
+                @current-change="handleCurrentChange"
+                @size-change="handleSizeChange"
+        ></el-pagination>
+    </div>
+</div>
+
+
+<script>
+    const { createApp, ref, onMounted, reactive} = Vue;
+
+    const App = {
+        setup() {
+
+            // 1. 状态定义
+            const tableData = ref([]);
+            const total = ref(0);
+            const currentPage = ref(1);
+            const pageSize = ref(10);
+            const loading = ref(false);
+
+            // 搜索表单数据
+            const searchForm = ref({
+                name: '',
+                address: ''
+            });
+
+            // 2. 核心方法：使用 Axios 获取数据
+            const fetchData = async () => {
+                loading.value = true;
+                try {
+                    // 使用 axios.get 发送请求，params 会自动拼接为 URL 查询参数
+                    const response = await axios.get('/user/list', {
+                        params: {
+                            pageNum: currentPage.value,
+                            pageSize: pageSize.value,
+                            userName: searchForm.value.name
+                        }
+                    });
+
+                    // 假设后端返回结构为 { code: 200, data: { list: [], total: 0 } }
+                    const result = response.data;
+                    if (result.code === 200) {
+                        tableData.value = result.data.list;
+                        total.value = result.data.total;
+                    } else {
+                        console.error('接口返回异常', result.message);
+                        // 可以结合 Element Plus 的 ElMessage 进行错误提示
+                        // ElMessage.error(result.msg || '数据加载失败');
+                    }
+                } catch (error) {
+                    console.error('请求失败:', error);
+                } finally {
+                    loading.value = false;
+                }
+            };
+
+            const handleSearch = () => {
+                currentPage.value = 1; // 搜索时重置为第一页
+                fetchData();
+            };
+
+            // 重置操作
+            const handleReset = () => {
+                searchForm.value = { name: '', address: '' }; // 清空表单
+                currentPage.value = 1; // 重置页码
+                fetchData();
+            };
+
+            // 3. 事件处理
+            const handleCurrentChange = (val) => {
+                currentPage.value = val;
+                fetchData();
+            };
+
+            const handleSizeChange = (val) => {
+                pageSize.value = val;
+                currentPage.value = 1; // 条数改变时重置为第一页
+                fetchData();
+            };
+
+            // 4. 初始化加载
+            onMounted(() => {
+                fetchData();
+            });
+
+            return {
+                tableData,
+                total,
+                currentPage,
+                pageSize,
+                loading,
+                searchForm,
+                handleCurrentChange,
+                handleSizeChange,
+                handleSearch,
+                handleReset
+            };
+        }
+    }
+    const app = createApp(App);
+    app.use(ElementPlus, {
+        locale: ElementPlusLocaleZhCn
+    });
+    app.mount('#app');
+</script>
+</body>
+</html>
