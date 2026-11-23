@@ -3,6 +3,7 @@ package org.example.demo.db.rpc;
 import com.github.pagehelper.PageInfo;
 import io.grpc.stub.StreamObserver;
 import org.example.demo.api.dto.UserDto;
+import org.example.demo.api.dto.user.UserRequestParam;
 import org.example.demo.db.entity.User;
 import org.example.demo.db.service.UserService;
 import org.example.demo.db.utils.UserMapstruct;
@@ -36,12 +37,9 @@ public class UserRpcService extends UserRpcServiceGrpc.UserRpcServiceImplBase {
     @Override
     public void queryUsers(org.example.grpc.service.UserQueryProto request,
                            io.grpc.stub.StreamObserver<UserQueryProto.Response> responseObserver) {
-        Map<String, Object> param = new HashMap<>();
+        UserRequestParam param = new UserRequestParam();
         if (StringUtils.hasText(request.getUserName())) {
-            param.put("userName", request.getUserName());
-        }
-        if (StringUtils.hasText(request.getEmail())) {
-            param.put("email", request.getEmail());
+            param.setUserName(request.getUserName());
         }
         PageInfo<UserDto> userDtoPageInfo = userService.queryUsers(param, request.getPageNum(), request.getPageSize());
         List<UserProto> userInfoList = UserMapstruct.INSTANCE.dtoListToProtoList(userDtoPageInfo.getList());

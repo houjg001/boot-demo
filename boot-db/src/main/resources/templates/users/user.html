@@ -3,8 +3,15 @@
 <head th:replace="~{fragments/common :: commonHead(~{::title},~{},~{}, ~{::style})}">
     <title>用户管理</title>
     <style>
-        #app { padding: 20px; }
-        .pagination-container { margin-top: 20px; display: flex; justify-content: flex-end; }
+        #app {
+            padding: 20px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
     </style>
 </head>
 <body>
@@ -13,6 +20,17 @@
     <el-form :model="searchForm" inline class="search-form">
         <el-form-item label="姓名">
             <el-input v-model="searchForm.name" placeholder="请输入姓名" clearable></el-input>
+        </el-form-item>
+        <el-form-item label="出生日期">
+            <el-date-picker
+                    v-model="searchForm.dateRange"
+                    type="daterange"
+                    unlink-panels
+                    start-placeholder="开始日期"
+                    end-placeholder="结束日期"
+                    value-format="YYYY-MM-DD"
+                    format="YYYY-MM-DD"
+            />
         </el-form-item>
         <el-form-item>
             <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -36,14 +54,14 @@
                             style="width: 100%;"
                     >
                         <el-table-column label="地址" prop="addr" width="150"></el-table-column>
-                        <el-table-column label="postcode" prop="postcode"  width="100"></el-table-column>
+                        <el-table-column label="postcode" prop="postcode" width="100"></el-table-column>
                     </el-table>
                 </div>
             </template>
         </el-table-column>
         <!-- 定义表格列，prop对应数据字段，label对应表头名称 -->
         <el-table-column prop="birthday" label="出生日期"></el-table-column>
-        <el-table-column prop="userName" label="姓名" ></el-table-column>
+        <el-table-column prop="userName" label="姓名"></el-table-column>
         <el-table-column prop="email" label="邮件"></el-table-column>
     </el-table>
 
@@ -64,7 +82,7 @@
 
 
 <script>
-    const { createApp, ref, onMounted, reactive} = Vue;
+    const {createApp, ref, onMounted, reactive} = Vue;
 
     const App = {
         setup() {
@@ -79,7 +97,8 @@
             // 搜索表单数据
             const searchForm = ref({
                 name: '',
-                address: ''
+                address: '',
+                dateRange: '',
             });
 
             // 2. 核心方法：使用 Axios 获取数据
@@ -91,7 +110,9 @@
                         params: {
                             pageNum: currentPage.value,
                             pageSize: pageSize.value,
-                            userName: searchForm.value.name
+                            userName: searchForm.value.name,
+                            startDate: searchForm.value.dateRange == null ? null : searchForm.value.dateRange[0],
+                            endDate: searchForm.value.dateRange == null ? null : searchForm.value.dateRange[1],
                         }
                     });
 
@@ -119,7 +140,7 @@
 
             // 重置操作
             const handleReset = () => {
-                searchForm.value = { name: '', address: '' }; // 清空表单
+                searchForm.value = {name: '', address: ''}; // 清空表单
                 currentPage.value = 1; // 重置页码
                 fetchData();
             };

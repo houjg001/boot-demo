@@ -21,15 +21,15 @@
         WHERE u.user_id=#{userId}
     </select>
 
-    <select id="queryUserByParam" resultMap="UserDtoResult" parameterType="hashmap">
+    <select id="queryUserByParam" resultMap="UserDtoResult" parameterType="org.example.demo.api.dto.user.UserRequestParam">
         SELECT u.user_id,u.user_name,u.birthday,u.email
         FROM t_users u
         <trim prefix="WHERE" suffixOverrides="and">
             <if test="userName != null">
                 u.user_name LIKE CONCAT('%', #{userName},'%') and
             </if>
-            <if test="email != null">
-                u.email = #{email} and
+            <if test="startDate != null and endDate !=null">
+                u.birthday between #{startDate} and #{endDate} and
             </if>
         </trim>
     </select>

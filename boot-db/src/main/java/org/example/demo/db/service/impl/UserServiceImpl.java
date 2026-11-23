@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import jakarta.annotation.Resource;
 import org.example.demo.api.dto.AddressDto;
 import org.example.demo.api.dto.UserDto;
+import org.example.demo.api.dto.user.UserRequestParam;
 import org.example.demo.api.event.UserUpdateEvent;
 import org.example.demo.db.entity.Address;
 import org.example.demo.db.entity.User;
@@ -49,7 +50,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User> implement
     }
 
     @Override
-    public PageInfo<UserDto> queryUsers(Map<String, Object> param, int pageNum, int pageSize) {
+    public PageInfo<UserDto> queryUsers(UserRequestParam param, int pageNum, int pageSize) {
         logger.info("用户列表查询入参:{},{},{}", gson.toJson(param), pageNum, pageSize);
         if (pageNum == 0) pageNum = 1;
         if (pageSize == 0) pageSize = 10;
