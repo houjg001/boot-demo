@@ -37,6 +37,9 @@
             <el-button @click="handleReset">重置</el-button>
         </el-form-item>
     </el-form>
+    <el-tooltip content="新建用户" placement="top" effect="light">
+        <el-button type="primary" :icon="Plus" @click="dialogFormVisible = true"></el-button>
+    </el-tooltip>
     <!-- 使用 el-table 组件，:data 绑定数据源，stripe 开启斑马纹 -->
     <el-table :data="tableData"
               border
@@ -78,12 +81,43 @@
                 @size-change="handleSizeChange"
         ></el-pagination>
     </div>
-</div>
+    <el-dialog v-model="dialogFormVisible" title="新增用户" width="500">
+        <el-form :model="userModel" label-width="auto" label-position="right" inline>
+            <el-form-item label="用户姓名">
+                <el-input v-model="userModel.userName" autocomplete="off"/>
+            </el-form-item>
+            <el-form-item label="出生日期">
+                <el-date-picker v-model="userModel.brithday"
+                                value-format="YYYY-MM-DD"
+                                format="YYYY-MM-DD"/>
+            </el-form-item>
+            <el-form-item label="邮箱">
+                <el-input v-model="userModel.email" autocomplete="off"/>
+            </el-form-item>
+            <el-form-item label="用户地址" inline>
+                <el-col :span="12">
+                    <el-input v-model="userModel.addresses.addr" placeholder="用户地址"/>
+                </el-col>
+                <el-col :span="5">
+                    <el-input v-model="userModel.addresses.postcode" placeholder="邮编"/>
+                </el-col>
 
+            </el-form-item>
+        </el-form>
+        <template #footer>
+            <div class="dialog-footer">
+                <el-button @click="dialogFormVisible = false">取消</el-button>
+                <el-button type="primary" @click="handUserSave">
+                    保存
+                </el-button>
+            </div>
+        </template>
+    </el-dialog>
+</div>
 
 <script>
     const {createApp, ref, onMounted, reactive} = Vue;
-
+    const {Plus} = ElementPlusIconsVue;
     const App = {
         setup() {
 
@@ -93,6 +127,7 @@
             const currentPage = ref(1);
             const pageSize = ref(10);
             const loading = ref(false);
+            const dialogFormVisible = ref(false)
 
             // 搜索表单数据
             const searchForm = ref({
@@ -162,6 +197,19 @@
                 fetchData();
             });
 
+            const userModel = ref({
+                userName: '',
+                birthday: '',
+                email: '',
+                addresses: [{
+                    addr: '',
+                    postcode: '',
+                }],
+            })
+            const handUserSave = () => {
+                console.log(JSON.stringify(userModel.value));
+                dialogFormVisible.value = false
+            }
             return {
                 tableData,
                 total,
@@ -172,7 +220,9 @@
                 handleCurrentChange,
                 handleSizeChange,
                 handleSearch,
-                handleReset
+                handleReset,
+                Plus, dialogFormVisible, userModel,
+                handUserSave,
             };
         }
     }
