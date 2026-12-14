@@ -24,6 +24,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T> implements BaseService<
 
     @Override
     public T findById(Long id) {
-        return (T) baseMapper.selectByPrimaryKey(id);
+        return baseMapper.selectByPrimaryKey(id);
     }
 }
