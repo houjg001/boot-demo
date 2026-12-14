@@ -1,0 +1,11 @@
+server:
+  port: 8099
+
+spring:
+  application:
+    name: boot-ac
+  cassandra:
+    contact-points:
+      - 127.0.0.1:9042
+    keyspace-name: demo
+    local-datacenter: dc1
