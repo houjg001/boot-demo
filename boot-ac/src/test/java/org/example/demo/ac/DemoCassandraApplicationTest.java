@@ -39,7 +39,7 @@ public class DemoCassandraApplicationTest {
 
     @Test
     public void queryTweetsAll() {
-        List<Tweet> tweetList = tweetService.queryTweets(null);
+        List<Tweet> tweetList = tweetService.queryTweets(new TweetRequestParam());
         logger.info(tweetList.toString());
     }
 }
